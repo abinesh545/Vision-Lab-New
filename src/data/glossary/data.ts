@@ -1,0 +1,55 @@
+import { g } from './helpers';
+
+const C = 'Colour';
+const M = 'Memory & formats';
+const Z = 'Compression';
+const T = 'Timing';
+const B = 'Bandwidth & storage';
+
+export const DATA_TERMS = [
+  g('RGB', 'Additive colour model with red, green and blue components, typically 8 bits each (RGB8 = 24 bit/px).', 'm10', C),
+  g('sRGB', 'Standard RGB colour space with defined primaries, D65 white point and a gamma-like transfer curve; default for displays.', 'm10', C),
+  g('HSV', 'Hue-Saturation-Value colour model; separates chromaticity from brightness, convenient for colour segmentation.', 'm10', C, ['HSI', 'HSL']),
+  g('YCbCr', 'Luma plus two chroma-difference components; basis for chroma subsampling and JPEG/video compression.', 'm10', C, ['YUV']),
+  g('CIELAB', 'Perceptually more uniform colour space (L*, a*, b*); ΔE distances approximate perceived colour difference.', 'm10', C, ['Lab', 'L*a*b*']),
+  g('Delta E', 'Colour difference metric in CIELAB; ΔE ≈ 1 is near the threshold of human perception.', 'm10', C, ['ΔE']),
+  g('Colour temperature', 'Temperature (K) of a black-body radiator with matching hue, describing illuminant whiteness (e.g. 5000 K).', 'm10', C, ['CCT']),
+  g('Chroma subsampling', 'Storing chroma at lower resolution than luma, e.g. 4:2:2 or 4:2:0.', 'm10', C, ['4:2:2', '4:2:0']),
+  g('Stride', 'Number of bytes from the start of one image row to the next, possibly including padding.', 'm11', M, ['pitch', 'row pitch']),
+  g('Row padding', 'Extra bytes appended to rows for memory alignment; must be skipped when interpreting pixels.', 'm11', M),
+  g('Planar format', 'Each colour channel stored in a separate plane (RRR…GGG…BBB).', 'm11', M),
+  g('Interleaved format', 'Channel values of a pixel stored consecutively (RGBRGB…).', 'm11', M, ['packed pixel', 'chunky']),
+  g('Packed pixel format', 'Pixel format storing non-byte-aligned bit depths without padding, e.g. Mono12p uses 1.5 bytes per pixel.', 'm11', M, ['Mono12p', 'Mono10p']),
+  g('Unpacked pixel format', 'Each sample padded to 16 bits (e.g. Mono12 in 2 bytes), simpler to process but larger.', 'm11', M),
+  g('PFNC', 'GenICam Pixel Format Naming Convention defining names like Mono8, BayerRG12p, RGB8.', 'm11', M, ['Pixel Format Naming Convention', 'PixelFormat']),
+  g('Endianness', 'Byte order of multi-byte values (little- vs big-endian).', 'm11', M, ['byte order']),
+  g('Ring buffer', 'Fixed set of buffers reused cyclically for continuous acquisition.', 'm11', M, ['circular buffer']),
+  g('Direct memory access', 'Hardware transfer of data between a device and RAM without CPU copying.', 'm11', M, ['DMA']),
+  g('Lossless compression', 'Compression that allows exact reconstruction of the original data (PNG, TIFF-LZW, lossless JPEG-LS).', 'm12', Z),
+  g('Lossy compression', 'Compression that discards information to reach higher ratios (JPEG, H.264); can bias measurements.', 'm12', Z),
+  g('JPEG', 'Lossy image compression based on the DCT of 8×8 blocks, quantisation and entropy coding.', 'm12', Z, ['JPG']),
+  g('PNG', 'Lossless raster format using DEFLATE compression; supports 8/16-bit grey and colour.', 'm12', Z),
+  g('TIFF', 'Flexible tagged image container supporting many bit depths and optional lossless compression.', 'm12', Z, ['TIF']),
+  g('BMP', 'Simple uncompressed bitmap format; rows padded to 4-byte multiples.', 'm12', Z),
+  g('Compression ratio', 'Uncompressed size divided by compressed size.', 'm12', Z),
+  g('Discrete cosine transform', 'Transform converting image blocks to frequency coefficients; core of JPEG.', 'm12', Z, ['DCT']),
+  g('Entropy coding', 'Lossless coding (Huffman, arithmetic) that assigns shorter codes to more probable symbols.', 'm12', Z),
+  g('Megapixel', 'One million pixels; describes sensor resolution (e.g. 2448 × 2048 ≈ 5.0 MP).', 'm13', M, ['MP']),
+  g('Payload size', 'Number of bytes of image data per frame (plus chunk data), as reported by the PayloadSize feature.', 'm13', M, ['PayloadSize']),
+  g('Region of interest', 'Sub-window of the sensor read out instead of the full frame, increasing frame rate and reducing data.', 'm13', M, ['ROI', 'AOI']),
+  g('Frame rate', 'Number of frames acquired per second.', 'm14', T, ['FPS', 'fps']),
+  g('Exposure time', 'Duration over which pixels integrate light for one frame.', 'm14', T, ['ExposureTime', 'integration time', 'shutter time']),
+  g('Readout time', 'Time required to transfer pixel values from the sensor; for many global shutter sensors it can overlap the next exposure.', 'm14', T),
+  g('Trigger', 'Signal (hardware line or software command) that starts an exposure or acquisition sequence.', 'm14', T, ['TriggerMode', 'FrameStart']),
+  g('Free-run', 'Acquisition mode where the camera captures continuously at its configured frame rate without external trigger.', 'm14', T, ['continuous mode']),
+  g('Latency', 'Delay from an event (e.g. trigger) to the availability of the image or result.', 'm14', T),
+  g('Jitter', 'Variation in timing of an event from its nominal time.', 'm14', T),
+  g('Motion blur', 'Smearing of a moving object during exposure; blur = speed × exposure time, expressed in pixels.', 'm14', T),
+  g('Overlapped exposure', 'Exposing the next frame while the previous is being read out, maximising frame rate.', 'm14', T, ['TriggerOverlap']),
+  g('Bandwidth', 'Data rate a link can carry or a camera generates, in MB/s or Gbit/s.', 'm15', B, ['throughput', 'data rate']),
+  g('Protocol overhead', 'Fraction of link capacity used by headers, encoding and control, reducing usable payload bandwidth.', 'm15', B),
+  g('Line coding', 'Encoding of data bits into symbols for transmission (8b/10b: 20 % overhead; 128b/132b: ~3 %).', 'm15', B, ['8b/10b', '128b/132b']),
+  g('Disk write throughput', 'Sustained rate at which storage can write data; must exceed the recording data rate.', 'm16', B),
+  g('RAID', 'Redundant Array of Independent Disks; RAID 0 stripes for speed, RAID 1/5/6 add redundancy.', 'm16', B),
+  g('NVMe', 'Protocol for SSDs over PCIe providing multi-GB/s throughput, suitable for high-speed recording.', 'm16', B, ['NVMe SSD']),
+];

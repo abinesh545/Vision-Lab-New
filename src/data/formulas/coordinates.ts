@@ -1,0 +1,71 @@
+import type { FormulaDef } from '../types';
+import { v } from './helpers';
+
+const C = 'Coordinate transformation';
+const OCV = [{ title: 'OpenCV — Camera Calibration and 3D Reconstruction', url: 'https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html', source: 'OpenCV' }];
+
+export const COORDINATE_FORMULAS: FormulaDef[] = [
+  {
+    id: 'pinhole-projection',
+    category: C,
+    name: 'Pinhole projection (camera → pixel)',
+    latex: String.raw`u = f_x \frac{X}{Z} + c_x, \qquad v = f_y \frac{Y}{Z} + c_y`,
+    variables: [v('X, Y, Z', 'Point in camera coordinates', 'mm'), v('f_x, f_y', 'Focal lengths in pixels', 'px', 'f_x, f_y'), v('c_x, c_y', 'Principal point', 'px', 'c_x, c_y'), v('u, v', 'Pixel coordinates', 'px')],
+    assumptions: ['Undistorted image (apply the distortion model first/after as appropriate).'],
+    workedExample: String.raw`$f_x = 1739.1$, $c_x = 1224$, point $X = 50$, $Z = 1000$ mm: $u = 1739.1 \times 0.05 + 1224 = 1311.0$ px.`,
+    useCase: 'Projecting CAD points or robot targets into the image.',
+    commonMistakes: ['Assuming the principal point is exactly the image centre.'],
+    moduleId: 'm24',
+    references: OCV,
+  },
+  {
+    id: 'back-projection',
+    category: C,
+    name: 'Back-projection at known depth',
+    latex: String.raw`X = \frac{(u - c_x)\,Z}{f_x}, \qquad Y = \frac{(v - c_y)\,Z}{f_y}`,
+    variables: [v('Z', 'Known depth (plane or stereo)', 'mm')],
+    assumptions: ['Depth known from a plane constraint or a 3D sensor.'],
+    workedExample: String.raw`$u = 1311.0$, $c_x = 1224$, $Z = 1000$, $f_x = 1739.1$: $X = 87.0 \times 1000 / 1739.1 = 50.0$ mm (round trip of the projection example).`,
+    useCase: 'Pixel → millimetre on a calibrated plane; depth map → point cloud.',
+    commonMistakes: ['Back-projecting without depth — a single pixel defines only a ray.'],
+    moduleId: 'm24',
+    references: OCV,
+  },
+  {
+    id: 'rigid-transform-2d',
+    category: C,
+    name: '2D rigid transform (rotation + translation)',
+    latex: String.raw`\begin{pmatrix} x' \\ y' \end{pmatrix} = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}\begin{pmatrix} x \\ y \end{pmatrix} + \begin{pmatrix} t_x \\ t_y \end{pmatrix}`,
+    variables: [v('θ', 'Rotation angle (counter-clockwise)', '°', String.raw`\theta`), v('t', 'Translation', 'mm')],
+    assumptions: ['Right-handed frame; note image y usually points down, flipping the sense of rotation.'],
+    workedExample: String.raw`$(10, 0)$ rotated by $30^\circ$ and shifted by $(5, 2)$: $x' = 8.660 + 5 = 13.660$, $y' = 5.000 + 2 = 7.000$.`,
+    useCase: 'Part pose in pick-and-place; aligning measurement frames.',
+    commonMistakes: ['Applying translation before rotation (order matters).'],
+    moduleId: 'm24',
+  },
+  {
+    id: 'homogeneous-transform',
+    category: C,
+    name: 'Homogeneous transform (camera → robot)',
+    latex: String.raw`\mathbf{p}_{b} = {}^{b}\mathbf{T}_{c}\,\mathbf{p}_{c}, \qquad {}^{b}\mathbf{T}_{c} = \begin{pmatrix} \mathbf{R} & \mathbf{t} \\ \mathbf{0}^{\top} & 1 \end{pmatrix}`,
+    variables: [v('p_c', 'Point in camera frame (homogeneous)', 'mm', String.raw`\mathbf{p}_c`), v('T', 'Hand-eye calibration result', '–', String.raw`{}^{b}\mathbf{T}_{c}`), v('R, t', 'Rotation matrix, translation vector', '–, mm', String.raw`\mathbf{R}, \mathbf{t}`)],
+    assumptions: ['T from hand-eye calibration; units consistent.'],
+    workedExample: String.raw`$\mathbf{R} = \mathbf{I}$, $\mathbf{t} = (100, 0, 500)$ mm, $\mathbf{p}_c = (10, 20, 300)$: $\mathbf{p}_b = (110, 20, 800)$ mm.`,
+    useCase: 'Vision-guided robotics: sending detected positions to the robot base frame.',
+    commonMistakes: ['Inverting the transform direction (camera→base vs base→camera).'],
+    moduleId: 'm23',
+  },
+  {
+    id: 'radial-distortion',
+    category: C,
+    name: 'Radial lens distortion (Brown model)',
+    latex: String.raw`x_d = x\,(1 + k_1 r^{2} + k_2 r^{4}), \quad y_d = y\,(1 + k_1 r^{2} + k_2 r^{4}), \quad r^2 = x^2 + y^2`,
+    variables: [v('x, y', 'Normalised undistorted coordinates (X/Z, Y/Z)', '–'), v('k_1, k_2', 'Radial coefficients', '–', 'k_1, k_2')],
+    assumptions: ['Tangential terms (p1, p2) omitted.'],
+    workedExample: String.raw`$x = 0.2$, $y = 0.1$, $k_1 = -0.1$, $k_2 = 0.01$: $r^2 = 0.05$, factor $= 1 - 0.005 + 0.000025 = 0.995025$ → $(0.19901, 0.09950)$ (barrel).`,
+    useCase: 'Understanding calibration output and why measurements near the edges need undistortion.',
+    commonMistakes: ['Applying the coefficients to pixel coordinates instead of normalised coordinates.'],
+    moduleId: 'm24',
+    references: OCV,
+  },
+];

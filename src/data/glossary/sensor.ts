@@ -1,0 +1,50 @@
+import { g } from './helpers';
+
+const S = 'Sensors';
+const A = 'ADC & signal';
+const C = 'Colour & CFA';
+const I = 'ISP';
+
+export const SENSOR_TERMS = [
+  g('CMOS image sensor', 'Sensor in which each pixel has its own readout transistors and conversion happens on-chip with column-parallel ADCs. Dominant in machine vision.', 'm06', S, ['CMOS', 'CIS']),
+  g('CCD', 'Charge-coupled device: charge is shifted across the chip to a single output amplifier. Largely replaced by CMOS in industrial cameras.', 'm06', S, ['charge-coupled device']),
+  g('Global shutter', 'All pixels start and stop exposure simultaneously, so moving objects are not skewed.', 'm06', S, ['GS']),
+  g('Rolling shutter', 'Rows are exposed sequentially with a time offset, causing skew and wobble on moving objects.', 'm06', S, ['RS']),
+  g('Pixel pitch', 'Centre-to-centre distance between pixels, e.g. 3.45 µm. Determines sampling frequency on the sensor.', 'm06', S, ['pixel size']),
+  g('Quantum efficiency', 'Fraction of incident photons converted into collected electrons at a given wavelength.', 'm06', S, ['QE']),
+  g('Full-well capacity', 'Maximum number of electrons a pixel can store before saturating.', 'm06', S, ['FWC', 'saturation capacity']),
+  g('Dark current', 'Thermally generated electrons accumulating without light; roughly doubles every 6–8 °C.', 'm06', S),
+  g('Shot noise', 'Poisson noise of photon arrival; standard deviation equals √N for N electrons. Fundamental limit of image SNR.', 'm06', S, ['photon noise']),
+  g('Read noise', 'Noise added by the readout electronics, in electrons rms, independent of signal.', 'm06', S, ['temporal dark noise']),
+  g('Dynamic range', 'Ratio of saturation capacity to noise floor, often in dB (20 log₁₀) or bits.', 'm06', S, ['DR']),
+  g('Signal-to-noise ratio', 'Ratio of mean signal to noise standard deviation; for a shot-noise limited pixel SNR ≈ √N.', 'm06', S, ['SNR']),
+  g('Microlens', 'Tiny lens over each pixel that focuses light onto the photodiode to increase effective fill factor.', 'm06', S),
+  g('Fill factor', 'Fraction of the pixel area that is light-sensitive.', 'm06', S),
+  g('Back-side illumination', 'Sensor construction where light enters from the back of the thinned wafer, avoiding metal wiring and raising QE.', 'm06', S, ['BSI']),
+  g('Binning', 'Combining charge or values of neighbouring pixels into one to increase sensitivity/SNR at reduced resolution.', 'm06', S),
+  g('EMVA 1288', 'Standard defining measurement and reporting of camera and sensor performance (QE, noise, dynamic range, linearity).', 'm06', S, ['EMVA1288']),
+  g('Photo response non-uniformity', 'Pixel-to-pixel variation of sensitivity under uniform illumination.', 'm06', S, ['PRNU']),
+  g('Dark signal non-uniformity', 'Pixel-to-pixel variation of the dark signal (offset).', 'm06', S, ['DSNU']),
+  g('Analog-to-digital converter', 'Circuit that quantises an analog voltage into an N-bit digital number.', 'm07', A, ['ADC']),
+  g('Bit depth', 'Number of bits per pixel sample (e.g. 8, 10, 12); sets 2ᴺ quantisation levels.', 'm07', A),
+  g('Quantisation noise', 'Error from rounding to discrete levels; standard deviation LSB/√12 for a uniform distribution.', 'm07', A, ['quantization noise']),
+  g('Least significant bit', 'Smallest step of the ADC output; the voltage or electron equivalent of one digital number.', 'm07', A, ['LSB']),
+  g('Digital number', 'Raw integer value output by the ADC.', 'm07', A, ['DN', 'ADU', 'grey value']),
+  g('Conversion gain', 'Voltage produced per electron at the sense node (µV/e⁻), or overall electrons per DN (system gain K).', 'm07', A, ['system gain', 'K']),
+  g('Analog gain', 'Amplification before the ADC. Increases brightness but also amplifies noise and reduces dynamic range.', 'm07', A, ['Gain']),
+  g('Black level', 'Offset added before digitisation so that the noise floor is not clipped at code 0.', 'm07', A, ['BlackLevel', 'offset', 'pedestal']),
+  g('Correlated double sampling', 'Sampling a pixel’s reset and signal levels and subtracting them to cancel reset (kTC) noise and offset.', 'm07', A, ['CDS']),
+  g('Colour filter array', 'Mosaic of colour filters over the pixels so that each pixel samples one colour band.', 'm08', C, ['CFA']),
+  g('Bayer pattern', '2×2 repeating CFA with two green, one red and one blue filter (RGGB, GRBG, GBRG, BGGR).', 'm08', C, ['Bayer filter', 'RGGB']),
+  g('Bayer phase', 'Which colour sits at pixel (0,0). Changes with odd ROI offsets or image flipping.', 'm08', C, ['CFA phase']),
+  g('IR-cut filter', 'Optical filter blocking near-infrared light, required for correct colour rendering.', 'm08', C, ['IR filter']),
+  g('Demosaicing', 'Interpolation that reconstructs full RGB values per pixel from single-colour CFA samples.', 'm09', I, ['debayering', 'demosaicking']),
+  g('Image signal processor', 'Processing pipeline (in camera or on host) that converts RAW sensor data into usable images.', 'm09', I, ['ISP']),
+  g('White balance', 'Per-channel gain adjustment so that neutral objects appear grey under the actual illuminant.', 'm09', I, ['WB', 'BalanceRatio']),
+  g('Colour correction matrix', '3×3 matrix mapping camera RGB to a standard colour space, compensating for filter spectral overlap.', 'm09', I, ['CCM']),
+  g('Gamma correction', 'Non-linear transfer (≈ V^(1/2.2)) for display; breaks the linear signal relation needed for radiometric measurement.', 'm09', I, ['gamma']),
+  g('Flat-field correction', 'Per-pixel gain/offset correction using dark and uniform-illumination reference images to remove shading and PRNU.', 'm09', I, ['FFC', 'shading correction']),
+  g('Defect pixel correction', 'Replacing known hot, dead or stuck pixels with interpolated neighbour values.', 'm09', I, ['DPC']),
+  g('Zipper artefact', 'Alternating on/off pattern along edges produced by simple demosaicing.', 'm09', I),
+  g('Moiré', 'False low-frequency patterns created when scene detail exceeds the sampling (Nyquist) frequency; colour moiré in Bayer sensors.', 'm09', I, ['aliasing']),
+];
